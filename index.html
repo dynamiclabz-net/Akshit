@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10091d">
+<title>A Little New Year Magic ✨</title>
+<style>
+  :root {
+    --night:#10091d; --plum:#24113d; --pink:#ff9dbb; --gold:#f7d99a;
+    --cream:#fff4e8; --muted:#c8b6d4;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; min-height:100%; }
+  body {
+    min-height:100svh; overflow:hidden; color:var(--cream);
+    font-family: ui-rounded, "Avenir Next", Avenir, system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(ellipse at 50% 105%, rgba(117,48,135,.5), transparent 55%),
+      radial-gradient(ellipse at 10% 5%, rgba(76,39,104,.35), transparent 45%),
+      linear-gradient(160deg,#090611 0%,#160b25 52%,#10091d 100%);
+  }
+  #sky, #fx { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
+  #sky { z-index:0; } #fx { z-index:5; }
+  .wrap {
+    position:relative; z-index:2; min-height:100svh; display:flex; align-items:center;
+    justify-content:center; padding:28px 20px 38px;
+  }
+  .scene { width:min(100%,560px); text-align:center; position:relative; }
+  .eyebrow {
+    color:var(--gold); font-size:.72rem; letter-spacing:.28em; text-transform:uppercase;
+    margin:0 0 20px; opacity:.9;
+  }
+  .intro { transition:opacity .7s ease, transform .7s ease; }
+  .intro.hide { opacity:0; transform:translateY(-12px); pointer-events:none; }
+  .intro h1 {
+    font-family: Georgia, "Times New Roman", serif; font-weight:400;
+    font-size:clamp(2.2rem,10vw,4.4rem); line-height:1.04; margin:0;
+    letter-spacing:-.045em; text-shadow:0 0 35px rgba(255,177,205,.2);
+  }
+  .intro h1 span { color:var(--pink); font-style:italic; }
+  .intro p { color:var(--muted); font-size:.98rem; line-height:1.65; margin:18px auto 0; max-width:340px; }
+  .count-shell { margin:36px auto 0; width:174px; height:174px; display:grid; place-items:center; position:relative; }
+  .ring { position:absolute; inset:0; border:1px solid rgba(255,218,174,.35); border-radius:50%;
+    box-shadow:0 0 45px rgba(242,150,190,.12), inset 0 0 35px rgba(242,150,190,.08);
+    animation: breathe 2.3s ease-in-out infinite; }
+  .ring:before,.ring:after { content:""; position:absolute; border:1px solid rgba(255,218,174,.13); border-radius:50%; inset:10px; }
+  .ring:after { inset:-9px; border-style:dashed; animation:spin 18s linear infinite; }
+  #count { font-family:Georgia,serif; font-size:5.2rem; color:var(--cream); line-height:1; text-shadow:0 0 30px rgba(255,194,207,.45); }
+  .count-label { position:absolute; bottom:22px; font-size:.62rem; letter-spacing:.24em; color:var(--muted); text-transform:uppercase; }
+  .message { display:none; opacity:0; transform:translateY(20px); }
+  .message.show { display:block; animation:rise 1s .1s forwards; }
+  .message .year {
+    font-family:Georgia,serif; font-size:clamp(4.5rem,21vw,8.3rem); line-height:.9;
+    letter-spacing:-.075em; margin:0; color:var(--cream);
+    text-shadow:0 0 22px rgba(255,196,211,.22),0 0 65px rgba(206,117,178,.24);
+  }
+  .message .year span { color:var(--pink); }
+  .wish-title { font-family:Georgia,serif; font-size:clamp(1.45rem,6vw,2rem); font-weight:400; margin:19px 0 12px; }
+  .wish-copy { color:#e2d3e5; font-size:1rem; line-height:1.8; max-width:390px; margin:0 auto; }
+  .note {
+    margin:27px auto 0; max-width:410px; padding:19px 20px 18px;
+    border:1px solid rgba(255,220,190,.2); border-radius:18px;
+    background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.035));
+    box-shadow:0 18px 60px rgba(0,0,0,.18); backdrop-filter:blur(12px);
+  }
+  .note .tiny { color:var(--gold); font-size:.62rem; letter-spacing:.22em; text-transform:uppercase; margin:0 0 9px; }
+  .note p { font-family:Georgia,serif; font-size:1.02rem; line-height:1.65; margin:0; color:#fff0e7; }
+  .signature { color:var(--pink); margin:17px 0 0; font-family:Georgia,serif; font-style:italic; font-size:1.05rem; }
+  .replay {
+    margin-top:24px; color:var(--muted); border:0; background:transparent; font:inherit;
+    font-size:.8rem; letter-spacing:.08em; padding:10px 14px; cursor:pointer;
+  }
+  .replay:hover { color:white; }
+  .bottom { position:fixed; z-index:3; bottom:17px; left:0; right:0; text-align:center;
+    color:rgba(225,205,230,.48); font-size:.62rem; letter-spacing:.18em; text-transform:uppercase; }
+  .float-heart { position:fixed; z-index:4; bottom:-35px; pointer-events:none; color:#ff9dbb;
+    animation:floatUp var(--dur,7s) linear forwards; opacity:0; filter:drop-shadow(0 0 9px rgba(255,125,175,.65)); }
+  .spark { position:fixed; width:3px; height:3px; border-radius:50%; background:#fff2cf; opacity:0;
+    box-shadow:0 0 10px 3px rgba(255,223,170,.6); animation:twinkle var(--t,3s) ease-in-out infinite; }
+  @keyframes breathe { 50% { transform:scale(1.06); opacity:.65; } }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @keyframes rise { to { opacity:1; transform:translateY(0); } }
+  @keyframes floatUp { 0%{transform:translate3d(0,0,0) rotate(-12deg);opacity:0} 12%{opacity:.85} 85%{opacity:.75} 100%{transform:translate3d(var(--drift,30px),-110vh,0) rotate(25deg);opacity:0} }
+  @keyframes twinkle { 0%,100%{opacity:.08;transform:scale(.6)} 50%{opacity:.8;transform:scale(1.4)} }
+  @media (max-height:700px) {
+    .wrap { padding-top:18px; padding-bottom:30px; }
+    .count-shell { width:145px;height:145px;margin-top:24px; }
+    .note { margin-top:18px;padding:14px 16px; }
+    .message .year { font-size:clamp(4rem,17vh,7rem); }
+    .wish-title { margin:13px 0 8px; }
+    .wish-copy { font-size:.91rem; line-height:1.55; }
+    .signature { margin-top:10px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
+  }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<canvas id="fx"></canvas>
+
+<main class="wrap">
+  <section class="scene" aria-live="polite">
+    <div class="intro" id="intro">
+      <p class="eyebrow">A little something for you</p>
+      <h1>Ready for a little<br><span>New Year magic?</span></h1>
+      <p>Seven seconds. A fresh beginning. And a small wish sent your way.</p>
+      <div class="count-shell">
+        <div class="ring"></div>
+        <div id="count">7</div>
+        <div class="count-label">The moment is yours</div>
+      </div>
+    </div>
+
+    <div class="message" id="message">
+      <p class="eyebrow">A new chapter begins</p>
+      <h2 class="year">20<span>27</span></h2>
+      <h3 class="wish-title">Happy New Year ✨</h3>
+      <p class="wish-copy">May this year bring you gentle surprises, beautiful memories, good health, and countless reasons to smile.</p>
+      <div class="note">
+        <p class="tiny">Just a little note</p>
+        <p>I'm glad our paths crossed. Here's to more lovely conversations, getting to know each other, and seeing what this new year has in store. 😊</p>
+      </div>
+      <p class="signature">Wishing you a truly lovely 2027 ♡</p>
+      <button class="replay" id="replay" type="button">↻ &nbsp; EXPERIENCE IT AGAIN</button>
+    </div>
+  </section>
+</main>
+<div class="bottom">made with a little sparkle &nbsp; ✦</div>
+
+<script>
+(() => {
+  const sky = document.getElementById('sky'), fx = document.getElementById('fx');
+  const sctx = sky.getContext('2d'), fctx = fx.getContext('2d');
+  let w, h, stars = [], particles = [], rockets = [], raf;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = innerWidth; h = innerHeight;
+    [sky,fx].forEach(c => { c.width = w*dpr; c.height = h*dpr; c.style.width=w+'px'; c.style.height=h+'px'; c.getContext('2d').setTransform(dpr,0,0,dpr,0,0); });
+    stars = Array.from({length:Math.min(100,Math.floor(w*h/8500))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.35+.25,a:Math.random(),speed:Math.random()*.018+.006}));
+  }
+  addEventListener('resize',resize); resize();
+
+  function starfield() {
+    sctx.clearRect(0,0,w,h);
+    for (const s of stars) {
+      s.a += s.speed; const alpha=.22+.55*(.5+.5*Math.sin(s.a*3));
+      sctx.beginPath(); sctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      sctx.fillStyle=`rgba(255,225,226,${alpha})`; sctx.fill();
+    }
+  }
+  function launch(x=Math.random()*w, y=h+10, targetY=Math.random()*h*.45+h*.08) {
+    rockets.push({x,y,tx:x+(Math.random()-.5)*100,ty:targetY,vx:(Math.random()-.5)*1.5,vy:-(7+Math.random()*2.5),trail:[],hue:Math.random()>.5?337:42});
+  }
+  function burst(x,y,hue) {
+    const amount=65+Math.floor(Math.random()*35);
+    for(let i=0;i<amount;i++) {
+      const a=Math.random()*Math.PI*2, speed=Math.random()*4.5+1;
+      particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:1,decay:Math.random()*.012+.009,size:Math.random()*2.3+.8,hue});
+    }
+    for(let i=0;i<9;i++) {
+      const a=i*Math.PI*2/9;
+      particles.push({x,y,vx:Math.cos(a)*2.1,vy:Math.sin(a)*2.1,life:1,decay:.013,size:3,hue:45});
+    }
+  }
+  function animate() {
+    starfield(); fctx.clearRect(0,0,w,h);
+    rockets.forEach((r,i)=>{
+      r.trail.push({x:r.x,y:r.y}); if(r.trail.length>8)r.trail.shift();
+      r.x+=r.vx; r.y+=r.vy; r.vy+=.045;
+      r.trail.forEach((p,j)=>{fctx.globalAlpha=j/r.trail.length*.55;fctx.fillStyle=`hsl(${r.hue},100%,78%)`;fctx.beginPath();fctx.arc(p.x,p.y,1.7,0,Math.PI*2);fctx.fill();});
+      fctx.globalAlpha=1; fctx.fillStyle='#fff4d7'; fctx.shadowBlur=14; fctx.shadowColor=`hsl(${r.hue},100%,70%)`;
+      fctx.beginPath();fctx.arc(r.x,r.y,2.2,0,Math.PI*2);fctx.fill();fctx.shadowBlur=0;
+      if(r.vy>=-1.1){burst(r.x,r.y,r.hue);rockets.splice(i,1);}
+    });
+    particles.forEach((p,i)=>{
+      p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.992;p.life-=p.decay;
+      fctx.globalAlpha=Math.max(0,p.life);fctx.fillStyle=`hsl(${p.hue},100%,${p.hue===45?78:76}%)`;
+      fctx.shadowBlur=10;fctx.shadowColor=`hsl(${p.hue},100%,70%)`;
+      fctx.beginPath();fctx.arc(p.x,p.y,p.size,0,Math.PI*2);fctx.fill();fctx.shadowBlur=0;
+      if(p.life<=0)particles.splice(i,1);
+    });
+    fctx.globalAlpha=1;
+    raf=requestAnimationFrame(animate);
+  }
+  if(!reduced) animate();
+
+  function heart() {
+    const el=document.createElement('span'); el.className='float-heart';
+    el.textContent=['♡','♥','✧','💗'][Math.floor(Math.random()*4)];
+    el.style.left=(Math.random()*94+3)+'vw';el.style.fontSize=(14+Math.random()*19)+'px';
+    el.style.setProperty('--dur',(6+Math.random()*5)+'s');el.style.setProperty('--drift',(Math.random()*100-50)+'px');
+    document.body.appendChild(el);setTimeout(()=>el.remove(),11500);
+  }
+  let heartTimer;
+  function celebration() {
+    if(reduced) return;
+    for(let i=0;i<5;i++) setTimeout(()=>launch(w*(.12+Math.random()*.76),h+10,h*(.12+Math.random()*.4)),i*260);
+    for(let i=0;i<14;i++) setTimeout(heart,i*190);
+    clearInterval(heartTimer);heartTimer=setInterval(heart,850);
+    setTimeout(()=>{clearInterval(heartTimer);},18000);
+  }
+  // A few softly twinkling background points.
+  for(let i=0;i<22;i++){
+    const el=document.createElement('i');el.className='spark';
+    el.style.left=Math.random()*100+'%';el.style.top=Math.random()*100+'%';
+    el.style.setProperty('--t',(2+Math.random()*4)+'s');el.style.animationDelay=(-Math.random()*5)+'s';
+    document.body.appendChild(el);
+  }
+
+  let timer;
+  function start() {
+    clearInterval(timer); clearInterval(heartTimer);
+    document.querySelectorAll('.float-heart').forEach(e=>e.remove());
+    document.getElementById('message').classList.remove('show');
+    document.getElementById('message').style.display='none';
+    const intro=document.getElementById('intro');intro.classList.remove('hide');
+    const count=document.getElementById('count');let n=7;count.textContent=n;
+    timer=setInterval(()=>{
+      n--;
+      if(n>0){count.textContent=n;}
+      else {
+        clearInterval(timer);intro.classList.add('hide');
+        setTimeout(()=>{
+          intro.style.display='none';
+          const msg=document.getElementById('message');msg.style.display='block';
+          requestAnimationFrame(()=>msg.classList.add('show'));
+          celebration();
+        },650);
+      }
+    },1000);
+  }
+  document.getElementById('replay').addEventListener('click',()=>{
+    document.getElementById('intro').style.display='block';start();
+  });
+  start();
+})();
+</script>
+</body>
+</html>
